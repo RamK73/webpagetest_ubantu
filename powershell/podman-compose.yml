@@ -1,0 +1,55 @@
+# Podman-compatible version of docker-compose.yml
+version: '3.6'
+services:
+
+  web:
+    build: 
+      context: ..
+      dockerfile: docker/local/Dockerfile-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ..:/var/www/webpagetest:Z
+    secrets:
+      - source: wpt_settings_ini
+        target: /var/www/webpagetest/settings/settings.ini
+      - source: wpt_keys_ini
+        target: /var/www/webpagetest/settings/keys.ini
+
+  php:
+    build: 
+      context: ..
+      dockerfile: docker/local/Dockerfile-php
+    expose:
+      - 9000
+    volumes:
+      - ..:/var/www/webpagetest:Z
+      - ../docker/local/server/xdebug/xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini:Z
+      - ../docker/local/server/xdebug/error_reporting.ini:/usr/local/etc/php/conf.d/error_reporting.ini:Z
+    secrets:
+      - source: wpt_settings_ini
+        target: /var/www/webpagetest/www/settings/settings.ini
+      - source: wpt_keys_ini
+        target: /var/www/webpagetest/www/settings/keys.ini
+      - source: wpt_locations_ini
+        target: /var/www/webpagetest/www/settings/locations.ini
+
+  agent:
+    cap_add:
+      - NET_ADMIN
+    build:
+      context: ..
+      dockerfile: docker/local/Dockerfile-wptagent
+    environment:
+      - SERVER_URL=http://web/work/
+      - LOCATION=Test
+      - KEY=123456789
+    init: true
+
+secrets:
+  wpt_settings_ini:
+    file: ../docker/local/wptconfig/settings.ini
+  wpt_keys_ini:
+    file: ../docker/local/wptconfig/keys.ini
+  wpt_locations_ini:
+    file: ../docker/local/wptconfig/locations.ini

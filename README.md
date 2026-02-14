@@ -67,3 +67,35 @@ If you use VSCode you might find it helpful to install Prettier and PHP Inteleph
   }
 }
 ```
+## Local Development with Podman (Windows)
+
+For a persistent and automated WebPageTest environment on Windows, you can use the provided PowerShell module and scripts. This setup uses Podman to run the web server, PHP backend, and a browser agent.
+
+### Prerequisites
+
+- [Podman for Windows](https://podman.io/get-started) installed and initialized.
+- PowerShell 5.1 or later.
+
+### Quick Start
+
+1. Open PowerShell and navigate to the project root.
+2. Run the launcher script:
+   ```powershell
+   ./powershell/Run-WebPageTest.ps1
+   ```
+3. Once the setup is complete, access the UI at: **http://localhost:4000**
+
+### Managing the Environment
+
+The project includes a PowerShell module `WptManager.psm1` for easy management:
+
+- **Check Status**: `Get-WptStatus`
+- **Stop Server**: `Stop-WptServer`
+- **Submit Test**: `Submit-WptTest -Url http://example.com`
+
+### Configuration
+
+The local configuration files are located in `docker/local/wptconfig/`. The environments maps these files directly into the containers for persistent settings:
+- `locations.ini`: Defines test locations and browsers.
+- `settings.ini`: Main server settings.
+- `connectivity.ini`: Network speed profiles.

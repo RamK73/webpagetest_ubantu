@@ -1,1 +1,11 @@
 .git
+vendor
+powershell
+tmp
+results
+tests
+.gemini
+docker/local/server/xdebug
+node_modules
+*.bat
+*.ps1
