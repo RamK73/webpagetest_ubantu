@@ -6,14 +6,9 @@ if (!(Get-Command podman -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
-# 2. Check for podman-compose
+# 2. Check for podman-compose (optional)
 if (!(Get-Command podman-compose -ErrorAction SilentlyContinue)) {
-    Write-Warning "podman-compose not found. Attempting to install via pip..."
-    pip install podman-compose
-    if ($LASTEXITCODE -ne 0) {
-        Write-Error "Failed to install podman-compose. Please install it manually: pip install podman-compose"
-        exit 1
-    }
+    Write-Warning "podman-compose not found. It is optional for this setup; continuing without it."
 }
 
 # 3. Check for Podman Machine (Windows specific)

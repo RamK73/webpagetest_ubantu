@@ -13,11 +13,30 @@ function Start-WptServer {
             & podman network create wpt-network | Out-Null
         }
         
-        # 2. Build images (if needed)
-        Write-Host "Ensuring images exist (building if missing)..." -ForegroundColor Gray
-        & podman build -t localhost/wpt-nginx -f "$rootPath/docker/local/Dockerfile-nginx" "$rootPath"
-        & podman build -t localhost/wpt-php --build-arg UID=1000 --build-arg GID=1000 -f "$rootPath/docker/local/Dockerfile-php" "$rootPath"
-        & podman build -t localhost/wpt-agent -f "$rootPath/docker/local/Dockerfile-wptagent" "$rootPath"
+        # 2. Build images only if they do not already exist
+        Write-Host "Ensuring images exist (building only when missing)..." -ForegroundColor Gray
+
+        $images = @(
+            @{ Name = "localhost/wpt-nginx"; Dockerfile = "$rootPath/docker/local/Dockerfile-nginx"; Args = @() },
+            @{ Name = "localhost/wpt-php";   Dockerfile = "$rootPath/docker/local/Dockerfile-php";   Args = @("--build-arg", "UID=1000", "--build-arg", "GID=1000") },
+            @{ Name = "localhost/wpt-agent"; Dockerfile = "$rootPath/docker/local/Dockerfile-wptagent"; Args = @() }
+        )
+
+        foreach ($img in $images) {
+            $imageName = $img.Name
+            $existing = & podman images $imageName --format "{{.Repository}}" 2>$null
+            if ($existing -ne $imageName) {
+                Write-Host "Building image $imageName (first time or updated source)..." -ForegroundColor Gray
+                & podman build -t $imageName -f $img.Dockerfile @($img.Args) $rootPath
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Error "Failed to build image $imageName"
+                    return
+                }
+            }
+            else {
+                Write-Host "Image $imageName already exists; skipping build." -ForegroundColor Gray
+            }
+        }
         
         # 3. Handle persistent containers
         $containers = @(
@@ -28,10 +47,7 @@ function Start-WptServer {
                     "--network", "wpt-network", "--network-alias", "php",
                     "-v", "$($rootPath):/var/www/webpagetest:Z",
                     "-v", "$($rootPath)/docker/local/server/xdebug/xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini:Z",
-                    "-v", "$($rootPath)/docker/local/server/xdebug/error_reporting.ini:/usr/local/etc/php/conf.d/error_reporting.ini:Z",
-                    "-v", "$($rootPath)/docker/local/wptconfig/settings.ini:/var/www/webpagetest/www/settings/settings.ini:Z",
-                    "-v", "$($rootPath)/docker/local/wptconfig/keys.ini:/var/www/webpagetest/www/settings/keys.ini:Z",
-                    "-v", "$($rootPath)/docker/local/wptconfig/locations.ini:/var/www/webpagetest/www/settings/locations.ini:Z"
+                    "-v", "$($rootPath)/docker/local/server/xdebug/error_reporting.ini:/usr/local/etc/php/conf.d/error_reporting.ini:Z"
                 )
             },
             @{
@@ -40,12 +56,7 @@ function Start-WptServer {
                 Args  = @(
                     "--network", "wpt-network", "--network-alias", "web",
                     "-p", "4000:8080",
-                    "-v", "$($rootPath):/var/www/webpagetest:Z",
-                    "-v", "$($rootPath)/docker/local/wptconfig/settings.ini:/var/www/webpagetest/www/settings/settings.ini:Z",
-                    "-v", "$($rootPath)/docker/local/wptconfig/keys.ini:/var/www/webpagetest/www/settings/keys.ini:Z",
-                    "-v", "$($rootPath)/docker/local/wptconfig/locations.ini:/var/www/webpagetest/www/settings/locations.ini:Z",
-                    "-v", "$($rootPath)/docker/local/server/config/connectivity.ini:/var/www/webpagetest/www/settings/connectivity.ini:Z",
-                    "-v", "$($rootPath)/docker/local/server/config/mobile_devices.ini:/var/www/webpagetest/www/settings/mobile_devices.ini:Z"
+                    "-v", "$($rootPath):/var/www/webpagetest:Z"
                 )
             },
             @{
