@@ -6,7 +6,7 @@ Write-Host "1. Running initialization script..." -ForegroundColor Cyan
 
 # 2. Test Module Import
 Write-Host "`n2. Importing WptManager module..." -ForegroundColor Cyan
-Import-Module ./powershell/WptManager.psm1 -Force / -ErrorAction Stop
+Import-Module ./powershell/WptManager.psm1 -Force -ErrorAction Stop
 
 # 3. Test Container Control (Dry Run / Check)
 Write-Host "`n3. Checking for podman-compose file..." -ForegroundColor Cyan
