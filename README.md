@@ -67,16 +67,51 @@ If you use VSCode you might find it helpful to install Prettier and PHP Inteleph
   }
 }
 ```
-## Local Development with Podman (Windows)
+## Local Development with Podman
 
-For a persistent and automated WebPageTest environment on Windows, you can use the provided PowerShell module and scripts. This setup uses Podman to run the web server, PHP backend, and a browser agent.
+This project supports local development using Podman on both Windows and Ubuntu/Linux.
 
-### Prerequisites
+### Ubuntu/Linux
+
+For Ubuntu and other Linux distributions, use the bash scripts in the `ubuntu/` directory.
+
+#### Prerequisites
+
+- [Podman](https://podman.io/get-started) installed:
+  ```bash
+  sudo apt update && sudo apt install -y podman
+  ```
+- Python 3 and curl (usually pre-installed)
+
+#### Quick Start
+
+1. Navigate to the project root.
+2. Run the launcher script:
+   ```bash
+   ./ubuntu/run-webpagetest.sh
+   ```
+3. Once the setup is complete, access the UI at: **http://localhost:4000**
+
+#### Managing the Environment
+
+The project includes bash functions for easy management:
+
+- **Check Status**: `get_wpt_status`
+- **Stop Server**: `stop_wpt_server`
+- **Submit Test**: `submit_wpt_test "https://example.com"`
+
+For more details, see [`ubuntu/README.md`](ubuntu/README.md).
+
+### Windows
+
+For Windows, use the PowerShell module and scripts in the `powershell/` directory.
+
+#### Prerequisites
 
 - [Podman for Windows](https://podman.io/get-started) installed and initialized.
 - PowerShell 5.1 or later.
 
-### Quick Start
+#### Quick Start
 
 1. Open PowerShell and navigate to the project root.
 2. Run the launcher script:
@@ -85,7 +120,7 @@ For a persistent and automated WebPageTest environment on Windows, you can use t
    ```
 3. Once the setup is complete, access the UI at: **http://localhost:4000**
 
-### Managing the Environment
+#### Managing the Environment
 
 The project includes a PowerShell module `WptManager.psm1` for easy management:
 
