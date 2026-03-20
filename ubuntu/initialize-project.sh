@@ -21,12 +21,26 @@ if ! command -v podman-compose &> /dev/null; then
     echo -e "${YELLOW}Warning: podman-compose not found. It is optional for this setup; continuing without it.${NC}"
 fi
 
-# 3. Ubuntu doesn't use podman machine, skip that step
+# 3. Check Podman status
 echo -e "${GRAY}Checking Podman status...${NC}"
 podman info > /dev/null 2>&1
 if [ $? -ne 0 ]; then
-    echo -e "${RED}Error: Podman is not running properly. Please check your Podman installation.${NC}"
-    exit 1
+    echo -e "${YELLOW}Warning: Podman check failed. This might be a storage configuration issue.${NC}"
+    echo -e "${YELLOW}Attempting to reset Podman storage...${NC}"
+    
+    # Try to reset storage if there's a configuration mismatch
+    podman system migrate 2>/dev/null || true
+    
+    # Check again
+    podman info > /dev/null 2>&1
+    if [ $? -ne 0 ]; then
+        echo -e "${RED}Error: Podman is not running properly.${NC}"
+        echo -e "${YELLOW}If you see a 'database configuration mismatch' error, try:${NC}"
+        echo -e "  1. Close VS Code and run from a regular terminal"
+        echo -e "  2. Or reset Podman storage: podman system reset"
+        echo -e "  3. Or use: rm -rf ~/.local/share/containers/storage"
+        exit 1
+    fi
 fi
 
 # 4. Verify local configuration
